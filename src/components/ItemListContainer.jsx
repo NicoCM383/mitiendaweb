@@ -1,36 +1,32 @@
 import { useEffect, useState } from "react";
-import { getProducts } from "../mock/AsyncService";
 import ItemList from "./ItemList";
 import { useParams } from "react-router-dom";
-import Input from "./Input";
+import {addDoc, collection, getDocs, query, where} from 'firebase/firestore'
+import { db } from "../service/firebase"
 
 const ItemListContainer = ({ saludo }) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const { category } = useParams();
 
-  useEffect(() => {
-    setLoading(true);
-    getProducts()
-      .then((res) => {
-        if (category) {
-          // Filtrar por categoría (normalizando espacios y mayúsculas)
-          const filtered = res.filter(
-            (prod) => prod.category.toLowerCase() === category.toLowerCase()
-          );
-          setData(filtered);
-        } else {
-          // Si no hay categoría, mostrar todos
-          setData(res);
-        }
-      })
-      .catch((error) => console.error("Error cargando productos:", error))
-      .finally(() => setLoading(false));
-  }, [category]);
-
+   useEffect(()=>{
+        setLoading(true)
+        const productsCollection = category ? query(collection(db, "productos"), where("category", "==", category)) :collection(db, "productos")
+        getDocs(productsCollection)
+        .then((res)=>{
+           const list = res.docs.map((doc)=>{
+            return{
+                id:doc.id,
+                ...doc.data()
+            }
+           })
+           setData(list)
+        })
+        .catch((error)=> console.log(error))
+        .finally(()=> setLoading(false))
+    },[category])
   return (
     <div>
-      <Input />
       <h1>
         {saludo} {category ? category.toUpperCase() : ""}
       </h1>

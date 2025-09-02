@@ -1,9 +1,18 @@
 import ItemCount from "./ItemCount";
+import { useContext } from "react";
+import { CartContext } from "../context/CartContext";
 import { Card, Button } from "react-bootstrap";
+import { NavLink, useNavigate } from "react-router-dom";
 
 const ItemDetail = ({ detalle }) => {
+  const { addItem, cart } = useContext(CartContext);
+  const navigate = useNavigate();
+
   const onAdd = (cantidad) => {
-    console.log(`Agregaste ${cantidad} unidades de ${detalle.name} al carrito`);
+    console.log(`Compraste ${cantidad} de productos`);
+    addItem(detalle, cantidad);
+
+    navigate("/cart");
   };
 
   if (!detalle) {
@@ -29,16 +38,13 @@ const ItemDetail = ({ detalle }) => {
             <strong>${detalle.price},00</strong>
           </Card.Text>
 
-          {/* Contador para agregar productos al carrito */}
           <ItemCount stock={detalle.stock} onAdd={onAdd} />
 
-          <Button
-            variant="success"
-            className="mt-3 w-100"
-            disabled={detalle.stock === 0}
-          >
-            Agregar al carrito
-          </Button>
+          <NavLink to="/" style={{ textDecoration: "none" }}>
+            <Button className="mt-3 bg-black text-white border-0">
+              Volver al Home
+            </Button>
+          </NavLink>
         </Card.Body>
       </Card>
     </div>
@@ -46,3 +52,5 @@ const ItemDetail = ({ detalle }) => {
 };
 
 export default ItemDetail;
+
+

@@ -3,34 +3,45 @@ import Nav from 'react-bootstrap/Nav';
 import Navbar from 'react-bootstrap/Navbar';
 import NavDropdown from 'react-bootstrap/NavDropdown';
 import CartWidgetRIcons from './CartWidgetRIcons';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
+import { useContext } from 'react';
+import { CartContext } from '../context/CartContext';
 
 function NavBarBts() {
+  const { cart } = useContext(CartContext);
+
   return (
-    <Navbar expand="lg" className="bg-body-tertiary shadow-sm">
-      <Container>
-        {/* Logo alineado a la izquierda */}
-        <Navbar.Brand as={Link} to="/">
-          <img alt='logo' src='../logo-shop.png' style={{width:'8rem'}}/>
+    <Navbar expand="lg" bg="dark" data-bs-theme="dark" className="shadow-sm">
+      <Container className="d-flex align-items-center">
+        <Navbar.Brand as={NavLink} to='/' className="d-flex align-items-center">
+          <img
+            alt='logo'
+            src='../logo-shop.png'
+            style={{ width: '8rem' }}
+            className="d-inline-block align-top"
+          />
         </Navbar.Brand>
 
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
+
         <Navbar.Collapse id="basic-navbar-nav">
-          
-          {/* Links al centro */}
           <Nav className="me-auto d-flex align-items-center">
-            <Nav.Link as={Link} to="/">Home</Nav.Link>
-            <NavDropdown title="Productos" id="basic-nav-dropdown">
-              <NavDropdown.Item as={Link} to="/categories/nuevos">Nuevos</NavDropdown.Item>
+            <Nav.Link as={NavLink} to='/'>Home</Nav.Link>
+
+            <NavDropdown title="Productos" id="basic-nav-dropdown" menuVariant="dark">
+              <NavDropdown.Item as={NavLink} to='/categories/nuevos'>Nuevos</NavDropdown.Item>
               <NavDropdown.Divider />
-              <NavDropdown.Item as={Link} to="/categories/mas%20vendidos">Más Vendidos</NavDropdown.Item>
+              <NavDropdown.Item as={NavLink} to='/categories/mas vendidos'>Más Vendidos</NavDropdown.Item>
               <NavDropdown.Divider />
-              <NavDropdown.Item as={Link} to="/categories/ofertas">Ofertas</NavDropdown.Item>
+              <NavDropdown.Item as={NavLink} to='/categories/ofertas'>Ofertas</NavDropdown.Item>
             </NavDropdown>
           </Nav>
 
-          {/* Carrito alineado a la derecha */}
-          <CartWidgetRIcons />
+          {cart.length > 0 && (
+            <NavLink to='/cart' className="text-white text-decoration-none">
+              <CartWidgetRIcons />
+            </NavLink>
+          )}
         </Navbar.Collapse>
       </Container>
     </Navbar>
